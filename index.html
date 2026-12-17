@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Inkschule">
+<meta name="theme-color" content="#0b0b0f">
+<title>Inkschule</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="Lern-App für Tattoo-Einsteiger auf Deutsch mit englischen Fachbegriffen. Man beantwortet Karteikarten-Fragen in fünf Levels zu Hygiene, Setup, Stencil und Nadeln, liest Stories und Guides und hakt Übungen eines Monatsplans ab. Dunkles, modernes Design mit Story-Ringen und Tab-Leiste, ähnlich einer Social-Media-App oder Vokabeltrainer.">
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff3d77'/%3E%3Cpath d='M32 10c8 12 14 19 14 28a14 14 0 0 1-28 0c0-9 6-16 14-28z' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0b0f;--card:#16161d;--card2:#1f1f29;--tx:#f5f5f7;--mut:#9a9aa8;--line:#2a2a36;--ok:#3ddc97;--bad:#ff5c6c;--g:linear-gradient(45deg,#ff9a3c,#ff3d77 55%,#a24bff)}
+@media(prefers-color-scheme:light){:root{--bg:#fafafb;--card:#fff;--card2:#f0f0f4;--tx:#15151c;--mut:#6b6b7a;--line:#e3e3ea}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif}
+#app{max-width:480px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 84px)}
+h1{font-size:26px;margin:4px 0 2px;letter-spacing:-.5px}h2{font-size:18px;margin:22px 0 10px}h3{margin:0 0 4px;font-size:16px}
+.mut{color:var(--mut);font-size:14px}.sm{font-size:13px}
+.logo{background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:10px 0}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:700;color:#fff;background:var(--g);text-align:center}
+.btn.sec{background:var(--card2);color:var(--tx)}.btn:disabled{opacity:.4}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}
+.stories{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:none}.stories::-webkit-scrollbar{display:none}
+.st{flex:0 0 auto;width:72px;text-align:center;font-size:12px}
+.ring{width:68px;height:68px;border-radius:50%;padding:3px;background:var(--g);margin:0 auto 4px}
+.ring.seen{background:var(--line)}.ring.lock{background:var(--line);opacity:.5}
+.ring i{display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;background:var(--bg);border:3px solid var(--bg);font-style:normal;font-size:26px}
+.bar{height:8px;background:var(--card2);border-radius:6px;overflow:hidden}.bar b{display:block;height:100%;background:var(--g);border-radius:6px}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs div{max-width:480px;width:100%;display:flex}.tabs button{flex:1;background:none;border:0;color:var(--mut);padding:9px 0 7px;font-size:11px}.tabs button span{display:block;font-size:22px;line-height:1.1}.tabs button.on{color:var(--tx)}
+.chip{display:inline-block;border-radius:20px;background:var(--card2);padding:2px 10px;font-size:12px;color:var(--mut);margin-right:6px}
+.lv{display:flex;gap:12px;align-items:center}.lv .n{width:42px;height:42px;border-radius:12px;background:var(--g);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;flex:0 0 auto}.lv.lock .n{background:var(--card2);color:var(--mut)}
+.ov{position:fixed;inset:0;height:100dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;background:var(--bg);z-index:20;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 16px);max-width:480px;margin:0 auto}
+.ov .btn{position:sticky;bottom:0;margin-top:14px;box-shadow:0 -14px 14px -4px var(--bg)}
+.x{background:none;border:0;color:var(--mut);font-size:26px;padding:0 6px}
+.q{font-size:21px;font-weight:700;margin:26px 0 16px;letter-spacing:-.3px}
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);color:var(--tx);border-radius:14px;padding:14px;margin:8px 0;font-size:15.5px}
+.opt.ok{border-color:var(--ok);background:rgba(61,220,151,.12)}.opt.bad{border-color:var(--bad);background:rgba(255,92,108,.12)}
+.fb{margin:12px 0;padding:14px;border-radius:14px;background:var(--card2)}
+.sl{position:fixed;inset:0;height:100dvh;overflow-y:auto;z-index:30;background:var(--g);display:flex;flex-direction:column;justify-content:center;padding:40px 28px;color:#fff;max-width:480px;margin:0 auto}
+.sl .segs{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;right:16px;display:flex;gap:4px}.sl .segs i{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.35)}.sl .segs i.d{background:#fff}
+.sl h2{font-size:30px;line-height:1.15;margin:0 0 14px}.sl p{font-size:20px;line-height:1.4;margin:0}
+.sl .x{position:absolute;top:calc(env(safe-area-inset-top) + 24px);right:12px;color:#fff}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:10px 0;padding:14px}summary{font-weight:700;cursor:pointer}details .b{margin-top:10px;font-size:15px}details.lock{opacity:.5}
+details .b ul{padding-left:20px;margin:6px 0}svg{max-width:100%;height:auto}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.chk:last-child{border:0}
+.box{width:24px;height:24px;border-radius:8px;border:2px solid var(--mut);flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff}.box.on{background:var(--g);border-color:transparent}
+.gl{padding:9px 0;border-bottom:1px solid var(--line)}.gl b{color:#ff7aa3}
+.pill{padding:8px 14px;border-radius:20px;background:var(--card2);border:0;color:var(--tx);font-size:14px;margin:0 6px 8px 0}.pill.on{background:var(--g);color:#fff}
+.disc{font-size:12px;color:var(--mut);margin-top:24px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="tabs"><div id="tabs"></div></div>
+<script>
+/* ============ INHALT ============ */
+const LEVELS=[
+ {n:1,t:"Der Start",s:"Rolle, Regeln, Fachwörter"},
+ {n:2,t:"Hygiene",s:"Das wichtigste Fundament"},
+ {n:3,t:"Setup & Stencil",s:"Station, Breakdown, Übertragung"},
+ {n:4,t:"Nadeln & Haut",s:"Welche Nadel wann"},
+ {n:5,t:"Kunde & Regeln",s:"Consent, Aftercare, Recht"}
+];
+/* [id, level, thema, frage, antwort, tipp, [falsch1,falsch2,falsch3]] */
+const RAW=[
+[1,1,"Start","Was ist in den ersten Wochen deine Hauptaufgabe als Apprentice?","Beobachten, Setup, Breakdown und Sauberkeit – nicht tätowieren.","Wer Sauberkeit und Setup sicher beherrscht, bekommt das Vertrauen für mehr.",["Direkt eigene Kunden tätowieren","Preise für Kunden festlegen","Nur Social Media betreuen"]],
+[2,1,"Start","Woran übst du am Anfang?","Auf Papier und Kunstleder/Fake Skin – nie auf echter Haut, auch nicht bei Freunden.","Haut-Imitat fühlt sich dem Stechen deutlich näher an als Papier. Maschine nur mit Erlaubnis deines Mentors.",["An Freunden zu Hause","Am eigenen Bein","Nur an Familienmitgliedern"]],
+[3,1,"Start","Was ist ein „Scratcher“?","Jemand ohne Ausbildung, der meist unhygienisch tätowiert, oft zu Hause.","Das Wort ist im Studio ein klares Warnsignal. Mit so jemandem arbeitest du nie zusammen.",["Ein besonders feiner Linienstil","Eine Nadelgruppe zum Schattieren","Ein Kratzer in der Stencil-Folie"]],
+[4,1,"Start","Was bedeutet „Flash“?","Fertige Motive/Vorlagen, die ein Studio anbietet.","Flash-Sheets sind auch eine gute Zeichenübung: abpausen, dann frei nachzeichnen.",["Das Blitzlicht beim Fotografieren","Ein Tattoo ohne Stencil","Ein Hautausschlag nach dem Stechen"]],
+[5,1,"Start","Was bedeutet „Linework“?","Die Linien/Konturen eines Tattoos – im Gegensatz zu Shading und Farbfüllung.","Saubere Linien sind die Grundlage. Deshalb üben alle zuerst gerade Linien und Kreise.",["Das Aufstellen der Station","Die Reihenfolge der Kunden","Die Nadelzahl-Bezeichnung"]],
+[6,1,"Start","Was bedeutet „Shading“?","Schattierungen und Verläufe von hell zu dunkel.","Beim Üben mit Bleistift: erst den Verlauf als Zahlenreihe 1–5 denken, dann zeichnen.",["Abdecken der Station mit Folie","Auftragen von Stencil-Gel","Entfernen von Altfarbe"]],
+[7,1,"Start","Wie verhältst du dich, während der Artist sticht?","Ruhig und aufmerksam. Fragen aufschreiben und danach stellen.","Beobachten ist Lernen: achte auf Handhaltung, Spannen der Haut und Tempo.",["Laufend dazwischenfragen","Mit dem Handy ungefragt filmen","Dem Kunden eigene Motivtipps geben"]],
+[8,1,"Start","Was ist der beste Übungsrhythmus?","Kurz, aber täglich. Regelmäßigkeit schlägt seltene Marathons.","20 bis 30 Minuten am Tag bringen mehr als 4 Stunden am Sonntag.",["Einmal pro Woche 8 Stunden","Nur wenn Inspiration kommt","Erst üben, wenn man tätowieren darf"]],
+
+[9,2,"Hygiene","Welche drei Erreger sind das Hauptrisiko durch Blut?","Hepatitis B, Hepatitis C und HIV.","Man spricht von „bloodborne pathogens“ – blutübertragbaren Erregern.",["Grippe, Schnupfen, Windpocken","Masern, Mumps, Röteln","Salmonellen, Listerien, E. coli"]],
+[10,2,"Hygiene","Welche Impfung solltest du vor dem Start haben (mit Arzt besprechen)?","Hepatitis B.","Hepatitis B ist sehr widerstandsfähig und gilt als das größte Risiko im Studio.",["FSME","Gelbfieber","Tollwut"]],
+[11,2,"Hygiene","Wie lange kann Hepatitis B auf Oberflächen infektiös bleiben?","Mehrere Tage, bis etwa eine Woche.","Deshalb gilt: Jede Fläche mit Blutkontakt-Risiko wird nach jedem Kunden desinfiziert.",["Wenige Sekunden","Etwa eine Stunde","Gar nicht außerhalb des Körpers"]],
+[12,2,"Hygiene","Was ist Kreuzkontamination?","Übertragung von Keimen von einer verschmutzten auf eine saubere Fläche, Person oder einen Gegenstand.","Frage dich bei jeder Berührung: War das sauber oder schmutzig – und was fasse ich als Nächstes an?",["Mischen zweier Farben","Ein Stencil, der sich doppelt überträgt","Zwei Kunden gleichzeitig tätowieren"]],
+[13,2,"Hygiene","Desinfektion oder Sterilisation – was ist der Unterschied?","Desinfektion senkt Keime stark. Sterilisation tötet alle Keime inklusive Sporen.","Nadeln müssen steril sein. Flächen werden desinfiziert.",["Beides ist dasselbe","Sterilisation geht nur mit Alkohol","Desinfektion tötet immer alle Sporen"]],
+[14,2,"Hygiene","Wie reinigst du Flächen richtig?","Erst Schmutz entfernen, dann desinfizieren. Einwirkzeit des Herstellers einhalten.","Schmutz schützt Keime vor dem Mittel. Wegwischen vor Ablauf der Einwirkzeit wirkt nicht.",["Nur parfümiert abwischen","Desinfektionsmittel auf Schmutz sprühen und sofort trockenwischen","Einmal pro Woche reicht"]],
+[15,2,"Hygiene","Wann wechselst du die Handschuhe?","Vor jedem Kunden, nach Kontakt mit Unsauberem (Handy, Tür, Haare) und bei Beschädigung.","Handschuhe sind kein Freifahrtschein: Sie sind nur so sauber wie das, was sie zuletzt berührt haben.",["Nur am Tagesende","Nur wenn sie reißen","Einmal pro Schicht"]],
+[16,2,"Hygiene","Was gehört sofort in den Kanülenabwurfbehälter (Sharps-Box)?","Gebrauchte Nadeln und andere scharfe Einwegteile – nie wieder aufstecken oder abdecken.","Nie mit der Hand in die Box greifen. Voll ist sie bei etwa zwei Dritteln.",["Handschuhe und Papiertücher","Leere Farbflaschen","Alles erst am Schichtende"]],
+[17,2,"Hygiene","Was darf nach einem Kunden niemals wiederverwendet werden?","Nadeln, Cartridges, Farbkappen, Einweg-Grips, Handschuhe und Einwegrasierer.","„Fast sauber“ gibt es nicht: Einweg bleibt Einweg.",["Farbkappen mit Restfarbe","Nadeln beim selben Kunden am nächsten Tag","Alles, was nicht sichtbar schmutzig ist"]],
+[18,2,"Hygiene","Was machst du bei einer Nadelstichverletzung?","Blutfluss zulassen, mit Wasser und Seife spülen, melden und umgehend ärztlich abklären lassen.","Zeit zählt: Je früher ärztlich abgeklärt wird, desto besser die Optionen.",["Pflaster drauf und weiterarbeiten","Mit Alkohol auswischen und vergessen","Erst am nächsten Tag melden"]],
+[19,2,"Hygiene","Wie werden wiederverwendbare Instrumente sterilisiert?","Reinigen, einpacken und im Autoklaven (Dampf unter Druck, häufig 134 °C) mit Kontrollen sterilisieren.","Indikatorstreifen zeigen den Durchlauf, Sporentests prüfen die Wirksamkeit. Temperatur und Zeit gibt dein Gerät vor.",["Mit kochendem Wasser übergießen","In der Spülmaschine","Mit Desinfektionsmittel abwischen"]],
+[20,2,"Hygiene","Wann desinfizierst du deine Hände?","Vor dem Anziehen und nach dem Ausziehen der Handschuhe – und nach jeder Unterbrechung.","Handschuhe ersetzen das Händewaschen nicht, sie kommen on top.",["Nur nach dem Tattoo","Nur bei sichtbarem Schmutz","Handschuhe reichen"]],
+
+[21,3,"Setup","Wozu dient Barrier Film?","Er schützt Maschine, Kabel und Flaschen vor Blut und Flüssigkeiten und wird danach entsorgt.","Dichte Folie, überall wo die Handschuhe hinkommen, die nicht desinfiziert werden können.",["Er hält die Farbe flüssig","Er isoliert die Nadel","Er kühlt die Maschine"]],
+[22,3,"Setup","Wie läuft der Breakdown ab?","Handschuhe an → Scharfes zuerst entsorgen → Einweg und Barrieren → Flächen reinigen und desinfizieren → Handschuhe aus → Hände waschen.","Scharfes zuerst: So passiert beim Aufräumen nichts mehr.",["Erst wischen, dann Nadeln entsorgen","Handschuhe aus, dann alles anfassen","Erst Maschine einpacken, später Müll"]],
+[23,3,"Setup","Warum bekommt jeder Kunde frische Farbkappen?","Weil Reste nie zurück in die Flasche dürfen und Kappen Einweg sind.","Farbe nie direkt aus der Flasche auftragen. Immer in Kappen.",["Damit die Farbe anders aussieht","Weil Kappen teuer sind","Das ist nur bei hellen Farben nötig"]],
+[24,3,"Setup","Was ist ein Clip Cord?","Das Kabel zwischen Maschine und Netzteil.","Es wird wie die Maschine mit Barrier abgedeckt und nie vom Boden aufgehoben.",["Ein Fußpedal","Ein Nadelhalter","Der Haltegriff der Maschine"]],
+[25,3,"Stencil","Was ist ein Stencil?","Die auf die Haut übertragene Umrisszeichnung als Führung fürs Stechen.","Der Stencil entscheidet über Platzierung und Größe, nicht erst die Maschine.",["Ein Nadelmodul","Das Pflegeset danach","Eine Farbmischung"]],
+[26,3,"Stencil","Wie bereitest du die Haut für den Stencil vor?","Rasieren, reinigen, trocknen, dann dünn Stencil-Gel oder -Stick auftragen.","Zu viel Gel macht den Stencil verschwommen. Dünn und gleichmäßig ist besser.",["Dicke Creme auftragen","Haut nass lassen","Nur Parfum aufsprühen"]],
+[27,3,"Stencil","Wie bekommst du einen scharfen Stencil?","Trockene Haut, dünner Gelfilm, Papier fest andrücken, nicht verschieben, kurz antrocknen lassen.","Wenn er blass bleibt: abwischen und neu, nicht überstechen.",["Viel Gel dick auftragen","Papier mehrmals verschieben","Auf nasser Haut drücken"]],
+[28,3,"Stencil","Warum prüfst du die Platzierung im Stehen oder Sitzen vor dem Spiegel?","Weil sich Körperform und Fluss in Bewegung ändern, und der Kunde zustimmen muss.","Immer fragen: Passt Größe, Winkel, Platz? Das ist der letzte einfache Stopp.",["Damit der Stencil besser trocknet","Damit Fotos besser aussehen","Das ist nur bei Rücken nötig"]],
+[29,3,"Stencil","Wer gibt vor dem ersten Stich das Okay?","Der Kunde bestätigt Motiv, Größe und Platzierung des Stencils.","Danach ist Korrigieren schwer. Lieber zweimal nachfragen.",["Der Apprentice allein","Niemand, der Artist entscheidet","Der Nächste im Wartezimmer"]],
+[30,3,"Stencil","Was bedeutet „Freehand“?","Direkt mit Stift auf die Haut zeichnen, ohne Schablone.","Freehand ist Profi-Level: erst, wenn deine Zeichnung auf Papier sitzt.",["Tätowieren ohne Handschuhe","Ohne Maschine tätowieren","Mit der anderen Hand arbeiten"]],
+
+[31,4,"Nadeln","Was bedeutet „RL“ bei einer Nadel?","Round Liner: Nadeln eng im Kreis, für Linien.","Die Zahl davor ist die Nadelzahl: 3RL = 3 Nadeln.",["Round Lettering","Rapid Lines","Rolling Liner"]],
+[32,4,"Nadeln","Was heißt „7RL“?","Sieben Nadeln im Kreis (Round Liner).","Mehr Nadeln = dickere Linie. Kleine Zahl für feine Details.",["7 mm Durchmesser","7 mm Länge","Version 7"]],
+[33,4,"Nadeln","Wofür ist ein Round Shader (RS)?","Für Schattierungen und kleine Füllungen: Nadeln locker im Kreis.","RL für Linien, RS für kleine weiche Flächen. Das ist die einfache Faustregel.",["Für gerade Linien","Für Stencil-Übertragung","Für das Abdecken der Haut"]],
+[34,4,"Nadeln","Was ist eine Magnum (M1)?","Nadeln versetzt in einer Reihe, für Flächen und Schattierung.","M2 hat zwei versetzte Reihen und trägt mehr Farbe auf einmal.",["Eine Maschine","Eine Einzelnadel","Ein Handschuhtyp"]],
+[35,4,"Nadeln","Was bedeutet „RM“?","Round Magnum: eine leicht gewölbte Magnum-Reihe für weichere Übergänge.","Gewölbt = weniger scharfe Kanten beim Schattieren.",["Reverse Mix","Rotary Machine","Round Mini"]],
+[36,4,"Nadeln","Langer oder kurzer Taper – was ist der Unterschied?","Langer Taper: feiner, weicher, schonender. Kurzer Taper: mehr Farbe, aber härter für die Haut.","Lange Taper für feine Linien, kurze für Packing und Füllungen.",["Taper beschreibt die Nadelfarbe","Kurzer Taper ist immer feiner","Taper ist die Maschinenspannung"]],
+[37,4,"Nadeln","Welcher Durchmesser gilt als Standard (#12)?","0,35 mm (#10 = 0,30 mm, #8 = 0,25 mm).","Dünnere Nadeln (#8, #10) geben feinere Linien, aber weniger Farbe pro Stich.",["0,12 mm","1,2 mm","0,50 mm"]],
+[38,4,"Haut","Wo sitzt die Tinte in der Haut?","In der Dermis (mittlere Schicht).","Zu flach: Farbe fällt aus. Zu tief: Blowout.",["In der Epidermis","In der Unterhaut","Im Muskel"]],
+[39,4,"Haut","Was ist ein Blowout?","Tinte zu tief: verschwommener Rand um die Linie.","Entsteht oft durch zu viel Druck oder dünne Hautstellen wie Handgelenk.",["Farbe bleicht durch Sonne aus","Die Nadel bricht","Der Stencil verschmiert"]],
+[40,4,"Haut","Was ist Overworking?","Mehrfach über dieselbe Stelle gehen: Hautschäden und Narben.","Lieber später eine Sitzung nachsetzen, als die Haut zu reizen.",["Zu viele Kunden an einem Tag","Zu schnelles Stechen","Zu viel Farbe in der Kappe"]],
+[41,4,"Nadeln","Warum sind Cartridges praktisch?","Sie sind einzeln steril verpackt, Einweg und haben eine Membran gegen Rückfluss.","Verpackung vor dem Kunden öffnen und Siegel/Datum prüfen.",["Sie halten ewig","Sie sind nachfüllbar","Sie brauchen keine Maschine"]],
+
+[42,5,"Kunde","Was gehört in die Einverständniserklärung (Consent)?","Alter/ID, Allergien, Erkrankungen, Medikamente (z. B. Blutverdünner), Schwangerschaft, Einverständnis.","ID immer prüfen. Altersgrenzen unterscheiden sich je nach Land und Studio.",["Nur Name und Datum","Lieblingsfarbe","Nur die Handynummer"]],
+[43,5,"Kunde","Wann tätowierst du nicht?","Bei Sonnenbrand, Infektion/Ausschlag im Bereich, Alkohol/Drogen – und bei Zweifeln.","Im Zweifel ablehnen oder den Artist fragen. Ablehnen ist kein Versagen.",["Wenn der Kunde nervös ist","Wenn es regnet","Immer, wenn Haare dran sind"]],
+[44,5,"Kunde","Was gehört in die Aftercare-Kurzinfo?","Folie/Salbe nach Anweisung, sanft waschen, dünn eincremen, nicht kratzen, keine Sonne oder Schwimmbad.","Aftercare steht auf einem Zettel mit. Zusätzlich 1 Minute erklären.",["Täglich Scrub-Peeling","Direkt in die Sonne","Dick Creme drauf, damit es heilt"]],
+[45,5,"Kunde","Wie lange dauert die oberflächliche Heilung?","Etwa 2 bis 4 Wochen, darunter dauert es länger.","Wichtig: Eine Behandlung hört nicht auf, wenn die Kruste weg ist.",["2 Tage","1 Woche","6 Monate"]],
+[46,5,"Kunde","Wozu notierst du die Chargennummer der Farbe?","Für Rückverfolgbarkeit, falls eine Reaktion auftritt.","Dokumentieren schützt Kunden und Studio.",["Damit der Kunde die Farbe nachkaufen kann","Aus Spaß","Nur für die Steuer"]],
+[47,5,"Regeln","Welche Farben sind erlaubt?","Nur Tattoofarben, die den Vorgaben entsprechen (in der EU u. a. REACH), mit Hersteller- und Chargenangaben.","Nie Textil-, Lebensmittel- oder Künstlerfarbe verwenden.",["Beliebige Künstlerfarben","Textilfarben","Lebensmittelfarben"]],
+[48,5,"Kunde","Ein Kunde fragt dich nach Preis oder medizinischem Rat. Was tust du?","Freundlich an den Artist weitergeben, keine Medizin- oder Preisberatung.","Du bist Teil des Teams, aber nicht die letzte Instanz.",["Selbst entscheiden","Eine Schätzung geben","Einfach lächeln und nichts sagen"]],
+[49,5,"Kunde","Dem Kunden wird schwindelig. Was tust du?","Stopp, hinlegen, Beine hoch, etwas Wasser/Zucker, Artist rufen.","Ruhig bleiben. Das passiert regelmäßig und ist meist harmlos.",["Weitermachen, es geht vorbei","Schnell Alkohol geben","Alleine lassen"]],
+[50,5,"Regeln","Wo findest du die rechtlichen Regeln für dein Studio?","Beim zuständigen Gesundheitsamt/den lokalen Behörden und bei deinem Mentor – Regeln sind je Land verschieden.","Diese App ersetzt keine Schulung und keine behördliche Vorgabe.",["Sie sind überall gleich","Im Internet, egal wo","Gibt es nicht"]]
+];
+const CARDS=RAW.map(r=>({id:"c"+r[0],lvl:r[1],topic:r[2],q:r[3],a:r[4],tip:r[5],wrong:r[6]}));
+
+const STORIES=[
+ {lvl:1,ico:"🌱",t:"Dein Ticket",slides:["Warum Sauberkeit dein Ticket ist","Dein erster Beitrag im Studio ist nicht ein Motiv, sondern eine saubere Station.","Wer sauber, ruhig und zuverlässig arbeitet, bekommt Vertrauen – und damit später die Maschine."]},
+ {lvl:1,ico:"🗣️",t:"5 Wörter",slides:["Die 5 Wörter am ersten Tag","Flash: fertige Motive. Linework: Linien. Shading: Schattierung.","Stencil: Übertragung auf Haut. Scratcher: Heimtätowierer ohne Ausbildung."]},
+ {lvl:2,ico:"🧼",t:"Hep B",slides:["Hep B ist zäher als gedacht","Das Virus kann tagelang auf Oberflächen überleben – deutlich länger als viele andere.","Darum wird nach jedem Kunden jede Berührungsfläche desinfiziert, nicht nur sichtbar Schmutziges."]},
+ {lvl:2,ico:"🧤",t:"Handschuhe",slides:["Handschuhe sind kein Freifahrtschein","Sie sind nur so sauber wie das Letzte, was sie berührt haben.","Handy, Tür, Haare, Hose: Sobald du es anfasst, gehören die Handschuhe in den Müll."]},
+ {lvl:3,ico:"🧩",t:"Stencil",slides:["3 Minuten Stencil sparen Stunden","Ein guter Stencil entscheidet, ob dein Tattoo gerade, ausgewogen und lesbar aussieht.","Schlechter Stencil? Abwischen und neu. Niemals einfach „irgendwie“ überstechen."]},
+ {lvl:4,ico:"📏",t:"0,35 mm",slides:["Warum 0,35 mm Standard ist","Die #12 ist der Allrounder: genug Farbe, kontrollierbare Linien.","Dünner (#10/#8) für Details, aber weniger Farbe pro Stich."]},
+ {lvl:4,ico:"🧱",t:"3 Stockwerke",slides:["Die Haut hat 3 Stockwerke","Epidermis oben, Dermis in der Mitte, Unterhaut darunter.","Tinte gehört in die Mitte. Zu flach fällt sie aus, zu tief verläuft sie (Blowout)."]},
+ {lvl:5,ico:"📝",t:"Consent",slides:["Der Zettel vor dem Termin","Alter, Allergien, Medikamente, Erkrankungen: Das ist keine Bürokratie.","Es schützt den Kunden und dich. Ein sauberer Consent ist Teil deiner Arbeit."]},
+ {lvl:5,ico:"🌿",t:"Heilung",slides:["Heilung gehört zum Tattoo","Ein perfektes Stechen kann durch schlechte Pflege kaputtgehen.","Erklär jedem Kunden Aftercare kurz mündlich – und gib die Zettel mit."]}
+];
+
+const SVG_SKIN='<svg viewBox="0 0 320 170" width="100%"><rect x="20" y="20" width="280" height="20" rx="4" fill="#d9a77c"/><rect x="20" y="40" width="280" height="55" fill="#e57d8c"/><rect x="20" y="95" width="280" height="55" rx="4" fill="#f3d57a"/><text x="30" y="35" font-size="12" fill="#222">Epidermis (oben)</text><text x="30" y="72" font-size="12" fill="#222" font-weight="700">Dermis – hier sitzt die Tinte</text><text x="30" y="125" font-size="12" fill="#222">Unterhaut</text><path d="M240 5 L240 60" stroke="#8134af" stroke-width="4"/><path d="M233 52 L240 68 L247 52 z" fill="#8134af"/></svg>';
+const SVG_NEEDLE='<svg viewBox="0 0 320 120" width="100%"><g fill="currentColor"><circle cx="40" cy="50" r="5"/><circle cx="55" cy="50" r="5"/><circle cx="47" cy="38" r="5"/><circle cx="47" cy="62" r="5"/><text x="20" y="100" font-size="12" font-family="sans-serif" fill="currentColor">RL (eng)</text><circle cx="130" cy="50" r="5"/><circle cx="160" cy="50" r="5"/><circle cx="145" cy="30" r="5"/><circle cx="145" cy="70" r="5"/><circle cx="133" cy="38" r="5"/><circle cx="158" cy="62" r="5"/><text x="110" y="100" font-size="12" font-family="sans-serif" fill="currentColor">RS (locker)</text><circle cx="230" cy="40" r="5"/><circle cx="245" cy="55" r="5"/><circle cx="260" cy="40" r="5"/><circle cx="275" cy="55" r="5"/><circle cx="290" cy="40" r="5"/><text x="225" y="100" font-size="12" font-family="sans-serif" fill="currentColor">M1 (Magnum)</text></g></svg>';
+const SVG_BREAK='<svg viewBox="0 0 320 210" width="100%"><g font-family="sans-serif" font-size="13" fill="currentColor"><text x="10" y="22">1 Handschuhe an</text><text x="10" y="52">2 Scharfes zuerst (Sharps-Box)</text><text x="10" y="82">3 Einweg und Barrieren entsorgen</text><text x="10" y="112">4 Flächen reinigen, dann desinfizieren</text><text x="10" y="142">5 Handschuhe aus</text><text x="10" y="172">6 Hände waschen und desinfizieren</text></g></svg>';
+
+const GUIDES=[
+ {lvl:1,t:"Die ersten 4–5 Monate im Überblick",b:"<ul><li><b>Monat 1:</b> Studio kennenlernen, Setup/Breakdown, Hygiene-Grundlagen, täglich zeichnen.</li><li><b>Monat 2:</b> Stencil, Fachbegriffe, Nadeln erkennen, Kunden empfangen.</li><li><b>Monat 3:</b> Consent und Aftercare erklären, am Tattoo beobachten, Fake Skin unter Aufsicht.</li><li><b>Monat 4–5:</b> Ablauf von Anfang bis Ende sicher erklären, kleine Aufgaben selbstständig, Feedback einholen.</li></ul><p class='mut sm'>Dein Mentor hat das letzte Wort. Das hier ist ein Orientierungsplan.</p>"},
+ {lvl:1,t:"Vorübungen vor dem ersten Stich",b:"<ul><li>Gerade Linien (100 pro Tag) in einem Zug, später mit Lineal weglassen.</li><li>Kreise und Bögen freihand, ohne Absetzen.</li><li>Schattierungsverlauf von hell nach dunkel mit Bleistift in 5 Stufen.</li><li>Lettering (Block, Script), um saubere Konturen zu trainieren.</li><li>Kleine Stencils zeichnen: Motiv sauber auf Pauspapier umrissen.</li></ul>"},
+ {lvl:2,t:"Wenn etwas schiefgeht",b:"<ul><li><b>Nadelstich:</b> Wasser und Seife, Blutfluss zulassen, melden, zeitnah ärztlich abklären.</li><li><b>Kreislauf:</b> Tätowieren stoppen, Kunde hinlegen, Beine hoch, Wasser, Artist rufen.</li><li><b>Kontaminiert:</b> Wurde etwas Unsauberes berührt, wird es erneuert oder desinfiziert – nie „schnell wischen“.</li></ul>"},
+ {lvl:3,t:"Breakdown Schritt für Schritt",b:SVG_BREAK+"<p class='mut sm'>Die Reihenfolge schützt dich: erst Scharfes, dann alles andere.</p>"},
+ {lvl:3,t:"Stencil sauber übertragen",b:"<ul><li>Haut rasieren, reinigen, trocknen.</li><li>Dünn Stencil-Gel oder -Stick auftragen.</li><li>Stencil-Papier mit Motivseite auf Haut legen und fest andrücken, nicht verschieben.</li><li>Vorsichtig abziehen und kurz antrocknen lassen.</li><li>Kunde prüft im Spiegel: Platz, Größe, Winkel. Erst dann beginnt der Artist.</li></ul>"},
+ {lvl:4,t:"Haut verstehen",b:SVG_SKIN+"<p>Die Nadel arbeitet in der <b>Dermis</b>. Zu flach: Farbe fällt aus. Zu tief: <b>Blowout</b>. Dünne Stellen (Handgelenk, Fingerrücken) verzeihen weniger.</p>"},
+ {lvl:4,t:"Welche Nadel wann?",b:SVG_NEEDLE+"<ul><li><b>RL</b> (Round Liner): Linien. 3RL fein, 7RL kräftiger.</li><li><b>RS</b> (Round Shader): kleine Schattierungen.</li><li><b>M1/M2</b> (Magnum): Flächen und große Schattierungen.</li><li><b>RM</b> (Round Magnum): weiche Übergänge.</li><li><b>Taper:</b> lang = fein/schonend, kurz = mehr Farbe.</li><li><b>Durchmesser:</b> #12 = 0,35 mm (Standard), #10 = 0,30, #8 = 0,25.</li></ul>"},
+ {lvl:5,t:"Aftercare in 60 Sekunden erklären",b:"<ul><li>Folie/Salbe nach Anweisung des Artists, sanft mit lauwarmem Wasser waschen.</li><li>Dünn eincremen, nicht kratzen, keine Sonne, kein Schwimmbad, enge Kleidung meiden.</li><li>Heilung dauert etwa 2–4 Wochen. Bei starker Rötung, Eiter oder Fieber zum Arzt.</li></ul>"}
+];
+const GLOSS=[
+ ["Flash","Fertige Tattoo-Vorlagen des Studios"],["Linework","Linien/Konturen"],["Shading","Schattierung"],["Whip Shading","Schwungvolles Schattieren mit Bewegung"],["Packing","Farbfläche dicht füllen"],["Stencil","Übertragene Umrisszeichnung"],["Freehand","Direkt auf Haut zeichnen"],["Scratcher","Heimtätowierer ohne Ausbildung"],["Blowout","Tinte zu tief, Verlauf am Rand"],["Overworking","Zu oft über dieselbe Stelle"],["Cartridge","Steriles Nadelmodul mit Membran"],["Grip","Griffstück der Maschine"],["Clip Cord","Kabel zur Stromversorgung"],["Barrier Film","Schutzfolie über Maschine/Kabel"],["Sharps","Scharfe Gegenstände, z. B. gebrauchte Nadeln"],["Autoclave","Dampfsterilisator"],["Aftercare","Pflege nach dem Tattoo"],["Touch-up","Nachbessern nach der Heilung"],["Consent","Einverständniserklärung"],["Lot-Nr.","Chargennummer der Farbe"]
+];
+const PFAD=[
+ {t:"Monat 1",items:["Hepatitis-B-Impfstatus mit Arzt geklärt","Station auf- und abbauen kann ich nach Checkliste","Breakdown-Reihenfolge auswendig","100 Linien pro Tag drei Wochen lang"]},
+ {t:"Monat 2",items:["Alle Fachbegriffe aus dem Glossar sicher","Stencil von Papier auf Haut-Imitat übertragen","Nadeltypen auf dem Tisch erkannt und benannt","Kleines Motiv sauber gezeichnet und umrissen"]},
+ {t:"Monat 3",items:["Consent-Formular selbstständig erklärt","Aftercare mündlich in einer Minute erklärt","Erste Linien auf Fake Skin unter Aufsicht","Hygiene-Fehler anderer erkannt (Übung)"]},
+ {t:"Monat 4–5",items:["Kompletten Ablauf vom Empfang bis Aftercare erklärt","Zwischenfälle (Nadelstich, Kreislauf) ruhig durchgespielt","Portfolio mit 10 sauberen Zeichnungen","Feedback vom Mentor eingeholt"]}
+];
+
+/* ============ ZUSTAND ============ */
+const KEY="inkschule.v1";
+let S=load();
+function load(){try{const j=localStorage.getItem(KEY);if(j)return JSON.parse(j)}catch(e){}return{box:{},due:{},seen:{},log:{},chk:{},stSeen:{},streak:0,last:""}}
+function save(){S.upd=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}pushRemote()}
+/* Cloud-Sicherung pro Person (nur wenn die Umgebung sie anbietet) */
+let remote=null,remoteOK=false,tmr=null;
+function pushRemote(){if(!remote||!remoteOK)return;clearTimeout(tmr);tmr=setTimeout(()=>{try{remote.set({j:JSON.stringify(S)}).catch(()=>{})}catch(e){}},800)}
+async function initRemote(){
+ try{
+  if(!window.claude||!claude.use)return;
+  const [user,db]=await Promise.all([claude.use("user"),claude.use("db")]);
+  if(!user||!db||!user.id)return;
+  const id=await user.id(),ref=db.doc("data/users/"+id+"/inkschule");
+  const snap=await ref.get();
+  if(snap.exists){
+   try{const r=JSON.parse(snap.data().j);
+    if(r&&r.box&&(r.upd||0)>(S.upd||0)){S=Object.assign({box:{},due:{},seen:{},log:{},chk:{},stSeen:{},streak:0,last:""},r);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!sess&&!story)render()}
+   }catch(e){}
+   remote=ref;remoteOK=true;
+  }else if(!(snap.metadata&&snap.metadata.fromCache)){
+   remote=ref;remoteOK=true;if(Object.keys(S.box).length||Object.keys(S.chk).length)pushRemote();
+  }
+ }catch(e){}
+}
+const DAY=864e5,INTERVAL=[0,1,3,7,21,60];
+const today=()=>new Date().toLocaleDateString("sv-SE");
+const lvCards=n=>CARDS.filter(c=>c.lvl===n);
+function lvProgress(n){const cs=lvCards(n);return cs.filter(c=>(S.box[c.id]||0)>=2).length/cs.length}
+function unlocked(n){return n===1||lvProgress(n-1)>=.7}
+function maxLevel(){let m=1;for(const l of LEVELS)if(unlocked(l.n))m=l.n;return m}
+function mastery(){return CARDS.filter(c=>(S.box[c.id]||0)>=3).length/CARDS.length}
+function chkRate(){const all=PFAD.flatMap((m,i)=>m.items.map((_,j)=>i+"-"+j));return all.filter(k=>S.chk[k]).length/all.length}
+function ready(){return Math.round((mastery()*.6+chkRate()*.4)*100)}
+function dueCards(){const now=Date.now();return CARDS.filter(c=>unlocked(c.lvl)&&S.box[c.id]&&(S.due[c.id]||0)<=now)}
+function newCards(){return CARDS.filter(c=>unlocked(c.lvl)&&!S.box[c.id])}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ============ ANSICHT ============ */
+let tab="home",sess=null,story=null;
+const TABS=[["home","🏠","Start"],["learn","🧠","Lernen"],["guide","📖","Guide"],["path","🎯","Pfad"],["me","👤","Profil"]];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function renderTabs(){$("#tabs").innerHTML=TABS.map(t=>`<button class="${tab===t[0]?"on":""}" data-act="tab" data-v="${t[0]}"><span>${t[1]}</span>${t[2]}</button>`).join("")}
+function render(){renderTabs();$("#app").innerHTML=({home,learn,guide,path,me})[tab]();window.scrollTo(0,0)}
+
+function home(){
+ const m=maxLevel(),d=dueCards().length,n=Math.min(8,newCards().length);
+ const st=STORIES.filter(s=>s.lvl<=m).map((s,i)=>`<div class="st" data-act="story" data-v="${STORIES.indexOf(s)}"><div class="ring ${S.stSeen[STORIES.indexOf(s)]?"seen":""}"><i>${s.ico}</i></div>${esc(s.t)}</div>`).join("")+
+  LEVELS.filter(l=>l.n>m).slice(0,2).map(l=>`<div class="st"><div class="ring lock"><i>🔒</i></div>Level ${l.n}</div>`).join("");
+ return `<h1><span class="logo">Inkschule</span></h1><div class="mut">Dein Weg durch die ersten Monate im Studio</div>
+ <div class="stories">${st}</div>
+ <div class="card"><div class="row"><div class="grow"><h3>Heutige Runde</h3><div class="mut">${d} Wiederholungen · ${n} neue Karten</div></div><div style="font-size:34px">🔥 <b>${S.streak||0}</b></div></div>
+ <div style="height:12px"></div><button class="btn" data-act="daily" ${d+n?"":"disabled"}>${d+n?"Los geht’s":"Für heute alles geschafft"}</button></div>
+ <div class="card"><div class="row"><h3 class="grow">Bereitschaft</h3><b>${ready()}%</b></div><div class="mut sm" style="margin:2px 0 10px">Karten und Pfad zusammen. Ziel: die ersten 4–5 Monate sicher überstehen.</div><div class="bar"><b style="width:${ready()}%"></b></div></div>
+ <div class="card"><h3>Level ${m}: ${esc(LEVELS[m-1].t)}</h3><div class="mut sm">${Math.round(lvProgress(m)*100)}% sicher gelernt. Ab 70% öffnet das nächste Level.</div></div>
+ <p class="disc">Lernhilfe. Sie ersetzt keine Schulung im Studio und keine Vorgaben deiner Behörde. Regeln unterscheiden sich je Land.</p>`}
+
+function learn(){
+ return `<h1>Lernen</h1><div class="mut">Level öffnen, wenn das vorige zu 70% sitzt</div>`+LEVELS.map(l=>{const u=unlocked(l.n),p=Math.round(lvProgress(l.n)*100);
+ return `<div class="card lv ${u?"":"lock"}" ${u?`data-act="lvl" data-v="${l.n}"`:""}><div class="n">${u?l.n:"🔒"}</div><div class="grow"><h3>${esc(l.t)}</h3><div class="mut sm">${esc(l.s)} · ${lvCards(l.n).length} Karten</div><div class="bar" style="margin-top:8px"><b style="width:${p}%"></b></div></div></div>`}).join("")
+ +`<h2>Themen</h2>`+[...new Set(CARDS.map(c=>c.topic))].map(t=>{const cs=CARDS.filter(c=>c.topic===t&&unlocked(c.lvl));return cs.length?`<span class="chip">${esc(t)} · ${cs.length}</span>`:""}).join("")}
+
+function guide(){
+ const m=maxLevel();
+ return `<h1>Guide</h1><div class="mut">Bilder, Tipps und Beispiele</div>`+GUIDES.map(g=>g.lvl<=m?`<details><summary>${esc(g.t)} <span class="chip">Level ${g.lvl}</span></summary><div class="b">${g.b}</div></details>`:`<details class="lock"><summary>🔒 ${esc(g.t)} <span class="chip">ab Level ${g.lvl}</span></summary></details>`).join("")
+ +`<h2>Glossar</h2><div class="card">${GLOSS.map(g=>`<div class="gl"><b>${esc(g[0])}</b> – ${esc(g[1])}</div>`).join("")}</div>`}
+
+function path(){
+ return `<h1>Pfad</h1><div class="mut">Übungen und Ziele pro Monat. Hake ab, was du kannst.</div>`+PFAD.map((m,i)=>`<h2>${esc(m.t)}</h2><div class="card">${m.items.map((it,j)=>{const k=i+"-"+j,on=S.chk[k];return `<div class="chk" data-act="chk" data-v="${k}"><div class="box ${on?"on":""}">${on?"✓":""}</div><div>${esc(it)}</div></div>`}).join("")}</div>`).join("")}
+
+function me(){
+ const seen=Object.keys(S.box).length;
+ return `<h1>Profil</h1><div class="card"><div class="row"><div class="grow"><h3>Serie</h3><div class="mut">Tage in Folge gelernt</div></div><div style="font-size:30px">🔥 ${S.streak||0}</div></div></div>
+ <div class="card"><h3>Karten</h3><div class="mut">${seen} von ${CARDS.length} gesehen · ${CARDS.filter(c=>(S.box[c.id]||0)>=3).length} sicher</div></div>
+ <div class="card"><h3>Datenschutz</h3><div class="mut sm">Alles bleibt lokal auf diesem Gerät. Kein Konto, keine Weitergabe.</div></div>
+ <div class="card"><h3>Sicherung</h3><div class="mut sm" style="margin-bottom:10px">Kopiere deinen Stand und speichere ihn z. B. in Notizen. Zum Wiederherstellen unten einfügen.</div>
+ <button class="btn" data-act="exp">Stand kopieren</button><div style="height:10px"></div>
+ <textarea id="bk" rows="4" placeholder="Gesicherten Stand hier einfügen" style="width:100%;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--tx);padding:10px;font-size:13px"></textarea>
+ <div style="height:10px"></div><button class="btn sec" data-act="imp">Stand wiederherstellen</button><div id="bkm" class="mut sm" style="margin-top:8px"></div></div>
+ <button class="btn sec" data-act="reset">Fortschritt zurücksetzen</button>
+ <p class="disc">Inkschule ist eine Lernhilfe für Einsteiger. Inhalte ersetzen weder Ausbildung noch Vorgaben von Behörden oder Studio. Rechtslage (Alter, Hygiene, Impfung) bitte vor Ort klären.</p>`}
+
+/* ============ LERNRUNDE ============ */
+function startSession(list){
+ if(!list.length)return;
+ sess={q:list.slice(),done:0,total:list.length,ok:0,cur:null,ans:false,retried:{}};
+ nextCard()}
+function nextCard(){
+ if(!sess.q.length){finish();return}
+ sess.cur=sess.q.shift();sess.ans=false;drawSession()}
+function drawSession(){
+ const c=sess.cur,opts=c.wrong&&c.wrong.length?(c.opts||(c.opts=shuffle([c.a,...c.wrong]))):null;
+ const pct=Math.round(sess.done/sess.total*100);
+ let h=`<div class="row"><button class="x" data-act="close">✕</button><div class="grow bar"><b style="width:${pct}%"></b></div></div><div class="mut sm" style="margin-top:14px">${esc(c.topic)} · Level ${c.lvl}</div><div class="q">${esc(c.q)}</div>`;
+ if(opts)h+=opts.map((o,i)=>`<button class="opt ${sess.ans?(o===c.a?"ok":(sess.pick===o?"bad":"")):""}" ${sess.ans?"disabled":`data-act="pick" data-v="${i}"`}>${esc(o)}</button>`).join("");
+ if(sess.ans)h+=`<div class="fb"><b>${sess.last?"Richtig":"Nicht ganz"}</b><div style="margin-top:6px">${esc(c.a)}</div><div class="mut sm" style="margin-top:8px">💡 ${esc(c.tip)}</div></div><button class="btn" data-act="next">Weiter</button>`;
+ $("#ov").innerHTML=h}
+function answer(i){
+ const c=sess.cur,o=c.opts[+i];sess.pick=o;sess.last=o===c.a;sess.ans=true;
+ const b=S.box[c.id]||0;
+ if(sess.last){S.box[c.id]=Math.min(5,b+1);S.due[c.id]=Date.now()+INTERVAL[S.box[c.id]]*DAY;if(!sess.retried[c.id])sess.ok++}
+ else{S.box[c.id]=1;S.due[c.id]=Date.now()+DAY;if(!sess.retried[c.id]){sess.retried[c.id]=1;sess.q.push(c)}}
+ sess.done=Math.min(sess.total,sess.done+(sess.last?1:0));
+ S.seen[c.id]=1;const t=today();S.log[t]=(S.log[t]||0)+1;save();drawSession()}
+function finish(){
+ const t=today();
+ if(S.last!==t){const y=new Date(Date.now()-DAY).toLocaleDateString("sv-SE");S.streak=(S.last===y?S.streak:0)+1;S.last=t}
+ save();
+ $("#ov").innerHTML=`<div style="margin:auto;text-align:center"><div style="font-size:64px">🎉</div><h1>Runde geschafft</h1><div class="mut">${sess.ok} von ${sess.total} gleich richtig</div><div style="height:24px"></div><button class="btn" data-act="close">Fertig</button></div>`}
+function openSession(){$("#ov").hidden=false;$("#ov").className="ov"}
+function closeSession(){sess=null;$("#ov").hidden=true;$("#ov").innerHTML="";render()}
+
+/* ============ STORIES ============ */
+function openStory(i){story={i,s:0};S.stSeen[i]=1;save();drawStory()}
+function drawStory(){
+ const st=STORIES[story.i],sl=st.slides;
+ $("#sl").hidden=false;$("#sl").className="sl";
+ $("#sl").innerHTML=`<div class="segs">${sl.map((_,k)=>`<i class="${k<=story.s?"d":""}"></i>`).join("")}</div><button class="x" data-act="sclose">✕</button><div data-act="snext" style="flex:1;display:flex;flex-direction:column;justify-content:center">${story.s===0?`<h2>${esc(sl[0])}</h2>`:`<p>${esc(sl[story.s])}</p>`}</div><div style="text-align:center;font-size:13px;opacity:.8">Tippen zum Weiter</div>`}
+function storyNext(){if(story.s<STORIES[story.i].slides.length-1){story.s++;drawStory()}else storyClose()}
+function storyClose(){story=null;$("#sl").hidden=true;$("#sl").innerHTML="";render()}
+
+/* ============ SICHERUNG ============ */
+function bkMsg(t){const m=$("#bkm");if(m)m.textContent=t}
+async function exportState(){
+ const j="INKSCHULE1:"+btoa(unescape(encodeURIComponent(JSON.stringify(S)))),t=$("#bk");
+ t.value=j;
+ try{await navigator.clipboard.writeText(j);bkMsg("Kopiert. Jetzt in Notizen einfügen.")}
+ catch(e){t.focus();t.select();bkMsg("Automatisches Kopieren nicht möglich. Text ist markiert: lange tippen und Kopieren.")}}
+function importState(){
+ const v=($("#bk").value||"").trim();
+ try{
+  if(!v.startsWith("INKSCHULE1:"))throw 0;
+  const o=JSON.parse(decodeURIComponent(escape(atob(v.slice(11)))));
+  if(!o||typeof o!=="object"||!o.box)throw 0;
+  if(!confirm("Aktuellen Stand durch die Sicherung ersetzen?"))return;
+  S=Object.assign({box:{},due:{},seen:{},log:{},chk:{},stSeen:{},streak:0,last:""},o);save();render();
+ }catch(e){bkMsg("Das ist keine gültige Sicherung.")}}
+
+/* ============ EVENTS ============ */
+document.body.insertAdjacentHTML("beforeend",'<div id="ov" hidden></div><div id="sl" hidden></div>');
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-act]");if(!el)return;
+ const a=el.dataset.act,v=el.dataset.v;
+ if(a==="tab"){tab=v;render()}
+ else if(a==="story")openStory(+v);
+ else if(a==="snext")storyNext();
+ else if(a==="sclose")storyClose();
+ else if(a==="daily"){const q=[...shuffle(dueCards()),...shuffle(newCards().filter(c=>c.lvl===Math.min(...newCards().map(x=>x.lvl)))).slice(0,8)];openSession();startSession(q)}
+ else if(a==="lvl"){const n=+v,cs=lvCards(n),d=shuffle(cs.filter(c=>S.box[c.id]&&(S.due[c.id]||0)<=Date.now())),nw=shuffle(cs.filter(c=>!S.box[c.id]));let q=[...d,...nw].slice(0,10);if(q.length<5)q=shuffle(cs).slice(0,10);openSession();startSession(q)}
+ else if(a==="pick")answer(v);
+ else if(a==="next")nextCard();
+ else if(a==="close")closeSession();
+ else if(a==="chk"){S.chk[v]=!S.chk[v];save();render()}
+ else if(a==="exp")exportState();
+ else if(a==="imp")importState();
+ else if(a==="reset"){if(confirm("Fortschritt wirklich löschen?")){S={box:{},due:{},seen:{},log:{},chk:{},stSeen:{},streak:0,last:""};save();render()}}
+});
+render();
+initRemote();
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+</script>
+</body>
+</html>
