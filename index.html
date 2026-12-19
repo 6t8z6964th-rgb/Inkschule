@@ -55,6 +55,7 @@ details .b ul{padding-left:20px;margin:6px 0}svg{max-width:100%;height:auto}
 .gl{padding:9px 0;border-bottom:1px solid var(--line)}.gl b{color:#ff7aa3}
 .pill{padding:8px 14px;border-radius:20px;background:var(--card2);border:0;color:var(--tx);font-size:14px;margin:0 6px 8px 0}.pill.on{background:var(--g);color:#fff}
 .disc{font-size:12px;color:var(--mut);margin-top:24px}
+.scene{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;border-radius:18px;background:var(--card2);flex:0 0 auto}.tile{background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--tx);padding:10px 8px;font-size:13px;text-align:center}.tile span{display:block;font-size:30px}.tile em{display:block;font-style:normal;color:var(--mut);font-size:12px;margin-top:6px}.tile.sel{border-color:#ff3d77;background:rgba(255,61,119,.14)}.tile.ok{border-color:var(--ok)}.tile.bad{border-color:var(--bad)}.ov>*{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -243,7 +244,7 @@ function home(){
  <p class="disc">Lernhilfe. Sie ersetzt keine Schulung im Studio und keine Vorgaben deiner Behörde. Regeln unterscheiden sich je Land.</p>`}
 
 function learn(){
- return `<h1>Lernen</h1><div class="mut">Level öffnen, wenn das vorige zu 70% sitzt</div>`+LEVELS.map(l=>{const u=unlocked(l.n),p=Math.round(lvProgress(l.n)*100);
+ return `<h1>Lernen</h1><div class="mut">Level öffnen, wenn das vorige zu 70% sitzt</div>`+exHome()+LEVELS.map(l=>{const u=unlocked(l.n),p=Math.round(lvProgress(l.n)*100);
  return `<div class="card lv ${u?"":"lock"}" ${u?`data-act="lvl" data-v="${l.n}"`:""}><div class="n">${u?l.n:"🔒"}</div><div class="grow"><h3>${esc(l.t)}</h3><div class="mut sm">${esc(l.s)} · ${lvCards(l.n).length} Karten</div><div class="bar" style="margin-top:8px"><b style="width:${p}%"></b></div></div></div>`}).join("")
  +`<h2>Themen</h2>`+[...new Set(CARDS.map(c=>c.topic))].map(t=>{const cs=CARDS.filter(c=>c.topic===t&&unlocked(c.lvl));return cs.length?`<span class="chip">${esc(t)} · ${cs.length}</span>`:""}).join("")}
 
@@ -322,6 +323,108 @@ function importState(){
   if(!confirm("Aktuellen Stand durch die Sicherung ersetzen?"))return;
   S=Object.assign({box:{},due:{},seen:{},log:{},chk:{},stSeen:{},streak:0,last:""},o);save();render();
  }catch(e){bkMsg("Das ist keine gültige Sicherung.")}}
+
+/* ============ ÜBUNGSARTEN ============ */
+const SORT=[
+ {id:"s1",lvl:1,t:"Station aufbauen",steps:["Motiv, Körperstelle und Nadeln klären","Hände waschen, desinfizieren, Handschuhe","Flächen desinfizieren, Einwirkzeit abwarten","Barrier Film und Bags anbringen","Ink Caps, Tücher und Green Soap auslegen","Clip Cord einpacken, Maschine testen"]},
+ {id:"s2",lvl:1,t:"Vom Empfang bis zum ersten Stich",steps:["Kunde begrüßen, Ausweis prüfen","Consent Form ausfüllen und unterschreiben","Stencil vorbereiten und Größe abstimmen","Haut reinigen, rasieren, trocknen","Stencil auftragen, Kunde bestätigt","Cartridge vor dem Kunden öffnen"]},
+ {id:"s3",lvl:2,t:"Nadelstichverletzung",steps:["Arbeit sofort unterbrechen, Handschuhe aus","Wunde bluten lassen, nicht quetschen","Mit Wasser und Seife spülen, desinfizieren","Dem Mentor melden","Sofort zum Arzt (PEP prüfen)","Vorfall dokumentieren"]},
+ {id:"s4",lvl:3,t:"Breakdown",steps:["Frische Handschuhe anziehen","Cartridge in die Sharps Box","Caps, Tücher, Barriers entsorgen","Flächen reinigen","Flächen desinfizieren","Handschuhe aus, Hände desinfizieren"]},
+ {id:"s5",lvl:3,t:"Stencil übertragen",steps:["Haut reinigen","Mit Einwegrasierer rasieren","Nochmals reinigen und trocknen","Dünn Stencil-Gel auftragen","Papier auflegen und andrücken","Abziehen und trocknen lassen"]}
+];
+/* Fehler finden: [Symbol, Beschreibung, istFehler, Erklärung] */
+const SCENES=[
+ {id:"f1",lvl:1,t:"Station kurz vor dem Kunden",items:[
+  ["🧴","Seifenflasche steckt in einem Bottle Bag",0,"Richtig so: Die Flasche wird mit Handschuhen angefasst."],
+  ["🪡","Cartridges liegen schon ausgepackt auf dem Tray",1,"Erst vor dem Kunden öffnen, sonst ist die Sterilität nicht nachweisbar."],
+  ["🛏️","Liege mit Barrier Film abgedeckt",0,"Richtig so."],
+  ["🥤","Kaffeebecher steht neben den Ink Caps",1,"Kein Essen und Trinken an der Station."],
+  ["🗑️","Sharps Box steht griffbereit neben dem Tray",0,"Richtig so."],
+  ["🔌","Clip Cord ohne Sleeve",1,"Das Kabel wird mit Handschuhen berührt und muss eingepackt sein."],
+  ["💡","Lampengriff mit Film umwickelt",0,"Richtig so."],
+  ["🎒","Rucksack liegt auf der Liege",1,"Private Sachen gehören nie auf Arbeitsflächen."]]},
+ {id:"f2",lvl:2,t:"Mitten in der Session",items:[
+  ["📱","Artist tippt mit Handschuhen aufs Handy",1,"Cross Contamination: Handschuhe aus, danach neue."],
+  ["🧻","Benutztes Tuch liegt wieder bei den frischen",1,"Dirty darf nie zurück zu clean."],
+  ["🫙","Farbe aus einzelnen Ink Caps",0,"Richtig so."],
+  ["🧤","Neue Handschuhe nach dem Griff zur Tür",0,"Richtig so."],
+  ["🚪","Schublade wird mit Tattoo-Handschuh geöffnet",1,"Erst Handschuhe aus und Hände desinfizieren."],
+  ["🪡","Nadel kommt direkt in die Sharps Box",0,"Richtig so."],
+  ["💨","Green Soap wird direkt auf die blutige Haut gesprüht",1,"Sprühnebel kann Blut verteilen. Lieber aufs Tuch."]]},
+ {id:"f3",lvl:3,t:"Beim Breakdown",items:[
+  ["🧤","Alles wird mit bloßen Händen abgeräumt",1,"Breakdown immer mit Handschuhen."],
+  ["📦","Sharps Box ist randvoll, Nadeln werden nachgedrückt",1,"Bei etwa zwei Dritteln verschließen und ersetzen."],
+  ["🧽","Fläche wird erst gereinigt, dann desinfiziert",0,"Richtig so."],
+  ["🚿","Maschine wird ins Wasserbad gelegt",1,"Maschinen nie tauchen, nur abwischen."],
+  ["♨️","Mehrweg-Grip wird gereinigt und für den Autoclave verpackt",0,"Richtig so."],
+  ["🫙","Restfarbe aus den Caps zurück in die Flasche",1,"Reste werden immer verworfen."],
+  ["📝","Lot-Nummer wird notiert",0,"Richtig so."]]}
+];
+/* Szenarien: Schritt = [Situation, [[Antwort, richtig, Folge], ...]] */
+const CASES=[
+ {id:"c1",lvl:1,t:"Der Walk-in",steps:[
+  ["Eine Person kommt ohne Termin und will sofort ein Tattoo. Dein Artist ist gerade in einer Session.",[["Freundlich empfangen, Wunsch notieren, Artist in der Pause fragen",1,"Gut: Niemand wird gestört und der Kunde fühlt sich ernst genommen."],["Sofort einen Preis nennen",0,"Preise nennt der Artist. Eine falsche Zahl sorgt für Ärger."],["In die Session platzen und den Artist rausholen",0,"Das stört Konzentration und Hygiene."]]],
+  ["Die Person wirkt sehr jung und sagt: „Ich bin 18, Ausweis hab ich nicht dabei.“",[["Ohne Ausweis keinen Termin zum Stechen zusagen",1,"Richtig: Alter wird geprüft, nicht geschätzt."],["Glauben, sie sieht alt genug aus",0,"Das kann rechtliche Folgen für das Studio haben."],["Ein Foto vom Ausweis per Chat schicken lassen",0,"Nicht prüfbar und datenschutzrechtlich heikel."]]],
+  ["Sie fragt: „Kannst du mir das nicht schnell heute Abend privat stechen?“",[["Klar ablehnen und es dem Mentor erzählen",1,"Richtig: Privat stechen kostet dich Vertrauen und gefährdet Menschen."],["Zusagen, ist ja nur klein",0,"Das ist Scratchen. Meist das Ende der Ausbildung."],["Sagen, vielleicht nächste Woche",0,"Ein unklares Vielleicht lädt nur zu neuen Fragen ein."]]]]},
+ {id:"c2",lvl:2,t:"Der Stich in den Finger",steps:[
+  ["Beim Abbauen stichst du dich an einer gebrauchten Cartridge.",[["Handschuh aus, bluten lassen, mit Wasser und Seife spülen",1,"Richtig: So beginnt die Erstversorgung."],["Fest aussaugen",0,"Das kann Keime weiter einbringen."],["Erst fertig abbauen",0,"Zeit ist hier wichtig."]]],
+  ["Die Wunde ist winzig. Dein Mentor hat gerade einen Kunden.",[["Trotzdem sofort melden und zum Arzt",1,"Richtig: Auch kleine Stiche zählen. PEP wirkt nur früh gut."],["Am Feierabend erwähnen",0,"Dann kann es für eine PEP zu spät sein."],["Niemandem sagen, sonst wirkst du ungeschickt",0,"Melden ist Pflicht und schützt dich auch bei der Versicherung."]]],
+  ["Was gehört danach noch dazu?",[["Vorfall dokumentieren (Zeit, Gerät, Kunde)",1,"Richtig: Wichtig für Arzt und Unfallversicherung."],["Die Cartridge aufheben und mit nach Hause nehmen",0,"Sie gehört in die Sharps Box."],["Die Handschuhmarke wechseln",0,"Ändert nichts am Vorfall."]]]]},
+ {id:"c3",lvl:3,t:"Der schiefe Stencil",steps:[
+  ["Der Kunde schaut in den Spiegel und sagt zögernd: „Ja … passt schon.“",[["Nachfragen und dem Artist sagen, dass er unsicher wirkt",1,"Gut: Jetzt kostet eine Änderung nur Minuten."],["Sofort loslegen, er hat ja Ja gesagt",0,"Zögern ist ein Warnsignal."],["Ihm erklären, dass es so perfekt ist",0,"Überreden führt zu Reue."]]],
+  ["Der Stencil soll neu. Der alte ist schon trocken.",[["Vollständig entfernen, Haut reinigen, trocknen, neu auftragen",1,"Richtig: Sonst verwechselt man die Linien."],["Den neuen direkt darüberlegen",0,"Doppelte Linien führen zu Fehlern."],["Mit dem Stift den alten korrigieren, ohne Rücksprache",0,"Das entscheidet der Artist."]]],
+  ["Bei einem Schriftzug kommen dir Zweifel an der Schreibweise.",[["Vor dem Stechen ansprechen und bestätigen lassen",1,"Richtig: Lieber einmal zu oft fragen."],["Nichts sagen, der Kunde weiß es schon",0,"Ein Tippfehler bleibt für immer."],["Selbst im Stencil ändern",0,"Änderungen nur mit Kunde und Artist."]]]]},
+ {id:"c4",lvl:5,t:"Kreislauf",steps:[
+  ["Mitten in der Session wird die Kundin blass, schwitzt und sagt, ihr sei komisch.",[["Artist stoppt, Kundin flach lagern, Beine hoch",1,"Richtig: Das beugt einer Ohnmacht vor."],["Kurz aufstehen lassen für frische Luft",0,"Im Stehen kann sie stürzen."],["Schneller stechen, damit es vorbei ist",0,"Gefährlich."]]],
+  ["Sie ist wieder ansprechbar und möchte etwas.",[["Wasser und etwas Zuckerhaltiges, in Ruhe warten",1,"Richtig: Erst wenn sie stabil ist, wird entschieden."],["Einen Schnaps zur Beruhigung",0,"Alkohol ist tabu."],["Eine Schmerztablette aus deiner Tasche",0,"Du gibst keine Medikamente."]]]]}
+];
+const EXT={sort:["🔢","Reihenfolge","Schritte richtig ordnen",SORT],spot:["🔍","Fehler finden","Was stimmt hier nicht?",SCENES],cs:["🎭","Studio-Szenarien","Entscheide Schritt für Schritt",CASES]};
+let ex=null;
+const exDone=()=>S.ex||(S.ex={});
+function exHome(){return '<h2>Übungsarten</h2>'+Object.entries(EXT).map(([k,v])=>`<div class="card lv" data-act="x-list" data-v="${k}"><div class="n">${v[0]}</div><div class="grow"><h3>${v[1]}</h3><div class="mut sm">${v[2]} · ${v[3].filter(e=>exDone()[e.id]!==undefined).length}/${v[3].length} geschafft</div></div></div>`).join("")+'<h2>Karteikarten</h2>'}
+const exHead=t=>`<div class="row"><button class="x" data-act="close">✕</button><div class="grow mut sm">${esc(t)}</div></div>`;
+function exList(k){
+ openSession();const v=EXT[k],m=maxLevel();
+ $("#ov").innerHTML=exHead(v[1])+v[3].map((e,i)=>e.lvl<=m?`<button class="opt" data-act="x-start" data-v="${k}:${i}">${exDone()[e.id]!==undefined?"✅ ":""}${esc(e.t)}<div class="mut sm">Level ${e.lvl}</div></button>`:`<button class="opt" disabled style="opacity:.45">🔒 ${esc(e.t)}<div class="mut sm">ab Level ${e.lvl}</div></button>`).join("")}
+function exStart(v){
+ const [k,i]=v.split(":"),d=EXT[k][3][+i];
+ ex={k,d,errors:0};
+ if(k==="sort"){ex.pool=shuffle(d.steps);ex.n=0;ex.bad=null}
+ if(k==="spot"){ex.order=shuffle(d.items.map((_,j)=>j));ex.pick={};ex.solved=false}
+ if(k==="cs"){ex.n=0;ex.sel=null;ex.opts=shuffle(d.steps[0][1])}
+ exDraw()}
+function exDraw(){
+ const d=ex.d;let h=exHead(d.t);
+ if(ex.k==="sort"){
+  h+='<div class="q">Tippe die Schritte in der richtigen Reihenfolge an</div>'+d.steps.slice(0,ex.n).map((s,i)=>`<div class="opt ok">${i+1}. ${esc(s)}</div>`).join("");
+  h+=ex.n<d.steps.length?'<div class="mut sm" style="margin:14px 0 4px">Was kommt als Nächstes?</div>'+ex.pool.map((s,i)=>d.steps.indexOf(s)<ex.n?"":`<button class="opt ${ex.bad===i?"bad":""}" data-act="x-sort" data-v="${i}">${esc(s)}</button>`).join("")
+   :`<div class="fb"><b>Geschafft</b><div class="mut sm">${ex.errors?ex.errors+" Fehlversuche":"Ohne Fehler"}</div></div><button class="btn" data-act="close">Fertig</button>`}
+ if(ex.k==="spot"){
+  h+='<div class="q">Tippe alles an, was falsch ist</div><div class="scene">'+ex.order.map(j=>{const it=d.items[j],p=ex.pick[j];
+   const cls=ex.solved?(it[2]?(p?"ok":"bad"):(p?"bad":"")):(p?"sel":"");
+   return `<button class="tile ${cls}" ${ex.solved?"disabled":""} data-act="x-spot" data-v="${j}"><span>${it[0]}</span>${esc(it[1])}${ex.solved?`<em>${it[2]?"Fehler. ":""}${esc(it[3])}</em>`:""}</button>`}).join("")+'</div>';
+  const total=d.items.filter(x=>x[2]).length,hit=d.items.filter((x,j)=>x[2]&&ex.pick[j]).length,wrong=d.items.filter((x,j)=>!x[2]&&ex.pick[j]).length;
+  h+=ex.solved?`<div class="fb"><b>${hit} von ${total} Fehlern gefunden</b><div class="mut sm">${wrong?wrong+" Mal falscher Alarm":"Kein falscher Alarm"}. Grün = entdeckt, Rot = übersehen oder falsch markiert.</div></div><button class="btn" data-act="close">Fertig</button>`:'<button class="btn" data-act="x-solve">Auflösen</button>'}
+ if(ex.k==="cs"){
+  const st=d.steps[ex.n];
+  h+=`<div class="mut sm" style="margin-top:14px">Situation ${ex.n+1} von ${d.steps.length}</div><div class="q" style="margin-top:6px">${esc(st[0])}</div>`+ex.opts.map((o,i)=>`<button class="opt ${ex.sel===null?"":(o[1]?"ok":(ex.sel===i?"bad":""))}" ${ex.sel===null?`data-act="x-case" data-v="${i}"`:"disabled"}>${esc(o[0])}</button>`).join("");
+  if(ex.sel!==null)h+=`<div class="fb"><b>${ex.opts[ex.sel][1]?"Gute Entscheidung":"Besser nicht"}</b><div style="margin-top:6px">${esc(ex.opts[ex.sel][2])}</div></div><button class="btn" data-act="x-next">${ex.n<d.steps.length-1?"Weiter":"Abschließen"}</button>`}
+ $("#ov").innerHTML=h}
+function exComplete(){
+ exDone()[ex.d.id]=ex.errors;
+ const t=today();if(S.last!==t){const y=new Date(Date.now()-DAY).toLocaleDateString("sv-SE");S.streak=(S.last===y?S.streak:0)+1;S.last=t}
+ S.log[t]=(S.log[t]||0)+1;save()}
+document.addEventListener("click",e=>{
+ const el=e.target.closest("[data-act]");if(!el)return;
+ const a=el.dataset.act,v=el.dataset.v,top=()=>{const o=$("#ov");return o?o.scrollTop:0};
+ if(a==="x-list")exList(v);
+ else if(a==="x-start")exStart(v);
+ else if(a==="x-sort"){const s=ex.pool[+v];if(ex.d.steps.indexOf(s)===ex.n){ex.n++;ex.bad=null;if(ex.n===ex.d.steps.length)exComplete()}else{ex.errors++;ex.bad=+v}const y=top();exDraw();$("#ov").scrollTop=y}
+ else if(a==="x-spot"){ex.pick[v]=!ex.pick[v];const y=top();exDraw();$("#ov").scrollTop=y}
+ else if(a==="x-solve"){ex.solved=true;ex.errors=ex.d.items.filter((x,j)=>!!x[2]!==!!ex.pick[j]).length;exComplete();exDraw();$("#ov").scrollTop=0}
+ else if(a==="x-case"){ex.sel=+v;if(!ex.opts[+v][1])ex.errors++;const y=top();exDraw();$("#ov").scrollTop=y}
+ else if(a==="x-next"){if(ex.n<ex.d.steps.length-1){ex.n++;ex.sel=null;ex.opts=shuffle(ex.d.steps[ex.n][1]);exDraw();$("#ov").scrollTop=0}else{exComplete();$("#ov").innerHTML=`<div style="margin:auto;text-align:center"><div style="font-size:64px">🎭</div><h1>Szenario geschafft</h1><div class="mut">${ex.errors?ex.errors+" Fehlentscheidungen":"Alles richtig entschieden"}</div><div style="height:24px"></div><button class="btn" data-act="close">Fertig</button></div>`}}
+});
 
 /* ============ EVENTS ============ */
 document.body.insertAdjacentHTML("beforeend",'<div id="ov" hidden></div><div id="sl" hidden></div>');
